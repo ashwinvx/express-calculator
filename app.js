@@ -60,6 +60,28 @@ app.get('/mode', (req, res) => {
     return res.send(result);
 })
 
+
+app.get('/all', (req, res) => {
+    if (!req.query.nums) {
+        throw new ExpressError('You must pass a query key of nums with a comma-separated list of numbers.', 400)
+    }
+    let numsAsStrings = req.query.nums.split(',');
+    // check if anything bad was put in
+    let nums = convertAndValidateNumsArray(numsAsStrings);
+    if (nums instanceof Error) {
+        throw new ExpressError(nums.message);
+    }
+
+    let result = {
+        operation: "all",
+        mean: findMean(nums),
+        median: findMedian(nums),
+        mode: findMode(nums)
+    }
+
+    return res.send(result);
+})
+
 /** general error handler */
 
 app.use(function (req, res, next) {
